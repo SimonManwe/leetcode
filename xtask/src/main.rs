@@ -1,24 +1,28 @@
-use std::{
-    fs,
-    io::{self, Error},
-};
+mod action;
+mod error;
+use std::{process::ExitCode, str::FromStr};
 
-fn main() {
-    let action = std::env::args()
-        .nth(1)
-        .expect("Please Provide an action to execute");
-    let leetcode_task = std::env::args()
-        .nth(2)
-        .expect("Please Provide a valid path");
+use crate::{action::Action, error::XTaskError};
 
-    println!("action: {:?}, path: {:?}", action, leetcode_task);
+fn main() -> std::process::ExitCode {
+    if let Err(error) = process_command() {
+        eprintln!("{error}");
+        return ExitCode::FAILURE;
+    }
+
+    ExitCode::SUCCESS
 }
 
-fn map_leet_task_to_path(leet_task: &str) {}
+fn process_command() -> Result<(), XTaskError> {
+    let args: Vec<String> = std::env::args().collect();
 
-fn create_new_leet_problem(path: &str) -> Result<(), io::Error> {
-    if fs::exists(path)? {
-        return Err(io::Error::other("File already exists"));
+    // args[0] === xtask actual arguments start at index 1
+    if args.len() != 3 {
+        return Err(XTaskError::UsageError);
     }
+
+    let mut action = Action::from_str(&args[1])?;
+
+    action.execute_with_cli_args(args)?;
     Ok(())
 }
