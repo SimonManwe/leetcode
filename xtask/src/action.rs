@@ -56,6 +56,10 @@ impl Action {
 
         let challenge_content = template_content.replace("{challenge_name}", challenge_name);
 
+        if let Some(parent_dir) = final_path.parent() {
+            fs::create_dir_all(parent_dir)?;
+        }
+
         let mut challenge_file = fs::File::create(final_path)?;
         challenge_file.write_all(challenge_content.as_bytes())?;
 
