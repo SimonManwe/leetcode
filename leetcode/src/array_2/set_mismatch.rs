@@ -2,36 +2,27 @@ use crate::Solution;
 
 impl Solution {
     pub fn set_mismatch(nums: Vec<i32>) -> Vec<i32> {
-        use std::collections::HashSet;
+        let mut result = Vec::from([0, 0]);
 
-        let mut duplicate: i32 = 0;
-        let mut missing: i32 = 0;
+        let mut seen_nums = vec![false; nums.len() + 1];
 
-        let desired_sum = (nums.len() * (nums.len() + 1) / 2) as i32;
+        // find duplicate and add seen nums to vec
+        for num in nums {
+            if seen_nums[num as usize] {
+                result[0] = num;
+            }
+            seen_nums[num as usize] = true;
+        }
 
-        // test if fold is quicker instead of computing inside the loop
-        let actual_sum: i32 = nums.iter().fold(0, |acc, x| acc + x);
-
-        let mut seen_nums: HashSet<i32> = HashSet::new();
-
-        for i in 0..nums.len() {
-            let curr_num = nums[i];
-
-            if seen_nums.contains(&curr_num) {
-                duplicate = curr_num;
+        // get not seen value from checker
+        for i in 1..seen_nums.len() {
+            if !seen_nums[i] {
+                result[1] = i as i32;
                 break;
-            } else {
-                seen_nums.insert(curr_num);
             }
         }
 
-        if actual_sum > desired_sum {
-            missing = duplicate - (actual_sum - desired_sum);
-        } else if actual_sum < desired_sum {
-            missing = duplicate + (desired_sum - actual_sum);
-        }
-
-        Vec::from([duplicate, missing])
+        return result;
     }
 }
 
