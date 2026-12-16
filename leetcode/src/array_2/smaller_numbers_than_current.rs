@@ -1,38 +1,5 @@
 use crate::Solution;
 
-fn merge_sort(mut array: Vec<i32>) -> Vec<i32> {
-    if array.len() <= 1 {
-        return array;
-    }
-
-    let midpoint = array.len() / 2;
-    let left_half = merge_sort(array[..midpoint].to_vec());
-    let right_half = merge_sort(array[midpoint..].to_vec());
-
-    return merge(left_half, right_half);
-}
-
-fn merge(left: Vec<i32>, right: Vec<i32>) -> Vec<i32> {
-    let mut merged_array: Vec<i32> = Vec::with_capacity(left.len() + right.len());
-
-    let (mut i, mut j) = (0, 0);
-
-    while i < left.len() && j < right.len() {
-        if left[i] <= right[j] {
-            merged_array.push(left[i]);
-            i += 1;
-        } else {
-            merged_array.push(right[j]);
-            j += 1;
-        }
-    }
-
-    merged_array.extend_from_slice(&left[i..]);
-    merged_array.extend_from_slice(&right[j..]);
-
-    return merged_array;
-}
-
 impl Solution {
     pub fn smaller_numbers_than_current(nums: Vec<i32>) -> Vec<i32> {
         let mut result = vec![0; nums.len()];
@@ -45,6 +12,21 @@ impl Solution {
         }
 
         return result;
+    }
+
+    pub fn smaller_numbers_than_current_optimized(nums: Vec<i32>) -> Vec<i32> {
+        const MAX_NUM_COUNTER_SIZE: usize = 102;
+
+        let mut num_counter = [0; MAX_NUM_COUNTER_SIZE];
+
+        for &num in nums.iter() {
+            num_counter[num as usize + 1] += 1;
+        }
+        for i in 1..MAX_NUM_COUNTER_SIZE {
+            num_counter[i] += num_counter[i - 1];
+        }
+        println!("{:?}", num_counter);
+        nums.iter().map(|&num| num_counter[num as usize]).collect()
     }
 }
 
@@ -59,6 +41,16 @@ mod tests {
         assert_eq!(
             Vec::from([4, 0, 1, 1, 3]),
             Solution::smaller_numbers_than_current(input)
+        );
+    }
+
+    #[test]
+    fn test_optimized() {
+        let input = Vec::from([8, 1, 2, 2, 3]);
+
+        assert_eq!(
+            Vec::from([4, 0, 1, 1, 3]),
+            Solution::smaller_numbers_than_current_optimized(input)
         );
     }
 }
