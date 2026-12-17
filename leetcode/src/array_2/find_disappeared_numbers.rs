@@ -2,23 +2,18 @@ use crate::Solution;
 
 impl Solution {
     pub fn find_disappeared_numbers(nums: Vec<i32>) -> Vec<i32> {
-        let mut missing_checker = vec![1; nums.len()];
+        // len() + 1 as range is excludes the tail value
+        let mut result: Vec<i32> = (1..nums.len() as i32 + 1).collect();
 
-        for num in &nums {
-            if missing_checker[*num as usize - 1] == 1 {
-                missing_checker[*num as usize - 1] = 0;
+        for num in nums {
+            if num == result[num as usize - 1] {
+                result[num as usize - 1] = 0;
             }
         }
 
-        for i in 1..missing_checker.len() + 1 {
-            if missing_checker[i - 1] == 1 {
-                missing_checker[i - 1] = i as i32;
-            }
-        }
+        result.retain(|&x| x != 0);
 
-        missing_checker.retain(|&x| x != 0);
-
-        missing_checker
+        result
     }
 }
 
